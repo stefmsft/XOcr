@@ -1,0 +1,83 @@
+name: bank
+description: Profile for bank statement analysis with transaction extraction
+document_type: bank
+
+ocr_settings:
+  with_positions: true
+  language: fr
+  min_confidence: 0.7
+  params:
+    use_angle_cls: true
+    high_resolution: true
+    table_detection: true
+
+areas_of_interest:
+  priority_sections:
+    - transaction_table
+    - account_info
+    - balance_info
+    - dates
+  ignore_patterns:
+    - bank_logo
+    - footer_disclaimers
+    - page_numbers
+    - terms_conditions
+
+table_structure:
+  expected_columns:
+    - name: date
+      position: leftmost
+      patterns: ["DD/MM", "DD/MM/YYYY"]
+    - name: date_value
+      position: left
+      patterns: ["DD/MM/YYYY"]
+    - name: description
+      position: center
+      patterns: ["text"]
+    - name: debit
+      position: right_before_last
+      patterns: ["amount"]
+    - name: credit
+      position: rightmost
+      patterns: ["amount"]
+
+ai_processing:
+  extraction_focus:
+    - transaction_date
+    - transaction_description
+    - debit_amount
+    - credit_amount
+    - account_balance
+    - account_holder
+    - account_number
+    - statement_period
+  structure_requirements:
+    summary_length: detailed
+    detail_level: high
+    include_confidence: true
+    group_by_transaction: true
+
+output_format:
+  json_schema:
+    account_info:
+      account_holder: string
+      account_number: string
+      iban: string
+      statement_period: string
+    transactions:
+      - date: string
+        date_value: string
+        description: string
+        debit_amount: float
+        credit_amount: float
+        balance: float
+    summary:
+      total_debits: float
+      total_credits: float
+      final_balance: float
+      transaction_count: integer
+  markdown_template:
+    include_summary: true
+    include_metadata: true
+    include_transaction_table: true
+    formatting_style: financial

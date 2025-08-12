@@ -1,0 +1,44 @@
+name: default
+description: Default profile for general document analysis
+document_type: general
+ocr_settings:
+  with_positions: false
+  language: en
+  min_confidence: 0.7
+  params:
+    use_angle_cls: true
+    high_resolution: false
+areas_of_interest:
+  priority_sections:
+  - headers
+  - main_content
+  - tables
+  - lists
+  ignore_patterns:
+  - footer
+  - page_number
+  - watermark
+  - copyright
+ai_processing:
+  extraction_focus:
+  - key_facts
+  - important_dates
+  - names
+  - amounts
+  - addresses
+  structure_requirements:
+    summary_length: concise
+    detail_level: medium
+    include_confidence: true
+output_format:
+  json_schema:
+    summary: string
+    key_entities: array
+    important_dates: array
+    document_type: string
+    confidence_score: float
+  markdown_template:
+    include_summary: true
+    include_metadata: true
+    include_raw_sections: false
+    formatting_style: professional
